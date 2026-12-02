@@ -40,6 +40,7 @@
 
 .studio {
   position: relative;
+  container-type: inline-size;
   isolation: isolate;
   overflow: hidden;
   aspect-ratio: 1.45;
@@ -84,31 +85,50 @@
 }
 
 .desk-in-room {
+  --chair-center: calc(var(--work-position) + 1.8cqw);
   position: absolute;
-  left: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
   bottom: 14%;
-  transform: translateX(-50%);
+}
+
+.desk-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
   mix-blend-mode: multiply;
 }
 
-.desk-in-room img {
-  display: block;
-  width: 100%;
+.desk-in-room::before {
+  content: "";
+  position: absolute;
+  left: var(--chair-center);
+  bottom: -2.6cqw;
+  width: var(--chair-width);
+  height: 3cqw;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, #62544338 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.accessory-in-room {
+  position: absolute;
   height: auto;
+  mix-blend-mode: multiply;
 }
 
 .chair-in-room {
   position: absolute;
-  left: 55%;
-  bottom: 13%;
-  width: 25%;
+  left: var(--chair-center);
+  bottom: -2.2cqw;
+  width: var(--chair-width);
   height: auto;
   transform: translateX(-50%);
 }
 
 .measurement {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 3.7cqw);
   inset-inline: 3%;
   display: flex;
   align-items: center;
@@ -225,4 +245,13 @@
   .furniture-option input { grid-column: 2; }
   .furniture-thumb { width: 64px; height: 44px; }
   .furniture-option > span:last-child { grid-column: 1 / -1; }
+}
+
+@media (min-height: 560px) and (max-aspect-ratio: 4/5),
+       (min-height: 700px) and (min-width: 701px) {
+  .studio {
+    position: sticky;
+    top: 8px;
+    z-index: 1;
+  }
 }

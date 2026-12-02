@@ -2,57 +2,27 @@
 
 import Image from "next/image";
 import { useState } from "react";
-
-const sceneWidthCm = 200;
-
-const desks = [
-  {
-    name: "IKEA Trotten",
-    adjustment: "Manual",
-    width: 120,
-    depth: 70,
-    photo: "/desks/ikea-trotten.webp",
-    alt: "Light tabletop on a black adjustable frame",
-  },
-  {
-    name: "Monis Dual-Motor",
-    adjustment: "Electric",
-    width: 160,
-    depth: 70,
-    photo: "/desks/monis-dual-motor.webp",
-    alt: "Wide walnut-colored tabletop on a black electric frame",
-  },
-];
-
-const chairs = [
-  {
-    name: "Fantech mesh chair",
-    detail: "Mesh back · Headrest",
-    photo: "/chairs/fantech-mesh.webp",
-    alt: "Black mesh swivel chair with a headrest and armrests",
-    imageWidth: 382,
-  },
-  {
-    name: "Armless chair",
-    detail: "Olive fabric · Sample",
-    photo: "/chairs/armless-chair.webp",
-    alt: "Olive upholstered chair with four black legs and no armrests",
-    imageWidth: 448,
-  },
-];
+import { accessories, chairs, desks, scene, type Product } from "./catalog";
 
 type FurnitureOptionProps = {
-  group: "desk" | "chair";
-  item: { name: string; photo: string };
+  group: string;
+  type?: "radio" | "checkbox";
+  item: Product;
   detail: string;
   checked: boolean;
   onSelect: () => void;
 };
 
-function FurnitureOption({ group, item, detail, checked, onSelect }: FurnitureOptionProps) {
+function FurnitureOption({ group, type = "radio", item, detail, checked, onSelect }: FurnitureOptionProps) {
   return (
     <label className="furniture-option">
-      <input type="radio" name={group} value={item.name} checked={checked} onChange={onSelect} />
+      <input
+        type={type}
+        name={group}
+        value={item.id}
+        checked={checked}
+        onChange={onSelect}
+      />
       <span className="furniture-thumb">
         <Image src={item.photo} alt="" fill sizes="72px" unoptimized />
       </span>
@@ -67,6 +37,31 @@ function FurnitureOption({ group, item, detail, checked, onSelect }: FurnitureOp
 export default function Home() {
   const [selectedDesk, setSelectedDesk] = useState(desks[0]);
   const [selectedChair, setSelectedChair] = useState(chairs[0]);
+  const [selectedAccessoryIds, setSelectedAccessoryIds] = useState<string[]>([]);
+  // Draw nearer accessories last so they cover items farther back on the desk.
+  const visibleAccessories = accessories
+    .filter((item) => selectedAccessoryIds.includes(item.id))
+    .sort((a, b) => a.placement.depth - b.placement.depth);
+
+  const { tabletop } = selectedDesk;
+  function tabletopY(depth: number) {
+    return tabletop.back + depth * (tabletop.front - tabletop.back);
+  }
+
+  const seatedHeight = selectedDesk.seatedHeightCm ?? scene.seatedHeightCm;
+  const deskPhotoHeight = seatedHeight / (1 - tabletopY(scene.workPosition.depth));
+  const deskStyle = {
+    width: `${(selectedDesk.widthCm / scene.widthCm) * 100}%`,
+    aspectRatio: `${selectedDesk.widthCm} / ${deskPhotoHeight}`,
+    "--chair-width": `${(selectedChair.widthCm / selectedDesk.widthCm) * 100}%`,
+    "--work-position": `${scene.workPosition.across * 100}%`,
+  };
+
+  function toggleAccessory(id: string) {
+    setSelectedAccessoryIds((current) =>
+      current.includes(id) ? current.filter((selected) => selected !== id) : [...current, id]
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
@@ -80,32 +75,41 @@ export default function Home() {
           <figure className="studio" aria-label="Workspace preview">
             <figcaption className="preview-label">Workspace preview</figcaption>
             <div className="studio-floor" aria-hidden="true" />
-            <div
-              className="desk-in-room"
-              style={{ width: `${(selectedDesk.width / sceneWidthCm) * 100}%` }}
-            >
+            <div className="desk-in-room" style={deskStyle}>
               <Image
-                src={selectedDesk.photo}
+                className="desk-photo"
+                src={selectedDesk.seatedPhoto ?? selectedDesk.photo}
                 alt={`${selectedDesk.name}. ${selectedDesk.alt}.`}
-                width={720}
-                height={464}
                 sizes="(max-width: 700px) 80vw, 52vw"
                 loading="eager"
                 unoptimized
               />
+              {visibleAccessories.map((item) => (
+                <Image
+                  key={item.id}
+                  className="accessory-in-room"
+                  src={item.photo}
+                  alt={item.name}
+                  style={{
+                    width: `${(item.widthCm / selectedDesk.widthCm) * 100}%`,
+                    left: `${item.placement.across * 100}%`,
+                    top: `${tabletopY(item.placement.depth) * 100}%`,
+                    transform: `translate(-${(item.placement.anchorX ?? 0.5) * 100}%, -100%)`,
+                  }}
+                  unoptimized
+                />
+              ))}
+              <Image
+                className="chair-in-room"
+                src={selectedChair.rearPhoto}
+                alt={`${selectedChair.name}. ${selectedChair.alt}.`}
+                loading="eager"
+                unoptimized
+              />
               <div className="measurement" aria-hidden="true">
-                <span>{selectedDesk.width} cm</span>
+                <span>{selectedDesk.widthCm} cm</span>
               </div>
             </div>
-            <Image
-              className="chair-in-room"
-              src={selectedChair.photo}
-              alt={`${selectedChair.name}. ${selectedChair.alt}.`}
-              width={selectedChair.imageWidth}
-              height={660}
-              loading="eager"
-              unoptimized
-            />
           </figure>
 
           <div className="grid gap-6">
@@ -114,10 +118,10 @@ export default function Home() {
               <div className="furniture-options">
                 {desks.map((desk) => (
                   <FurnitureOption
-                    key={desk.name}
+                    key={desk.id}
                     group="desk"
                     item={desk}
-                    detail={`${desk.width} × ${desk.depth} cm · ${desk.adjustment}`}
+                    detail={`${desk.widthCm} × ${desk.depthCm} cm · ${desk.adjustment}`}
                     checked={selectedDesk === desk}
                     onSelect={() => setSelectedDesk(desk)}
                   />
@@ -129,12 +133,28 @@ export default function Home() {
               <div className="furniture-options">
                 {chairs.map((chair) => (
                   <FurnitureOption
-                    key={chair.name}
+                    key={chair.id}
                     group="chair"
                     item={chair}
                     detail={chair.detail}
                     checked={selectedChair === chair}
                     onSelect={() => setSelectedChair(chair)}
+                  />
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="furniture-picker">
+              <legend>Add accessories</legend>
+              <div className="furniture-options">
+                {accessories.map((item) => (
+                  <FurnitureOption
+                    key={item.id}
+                    group="accessory"
+                    type="checkbox"
+                    item={item}
+                    detail={item.detail}
+                    checked={selectedAccessoryIds.includes(item.id)}
+                    onSelect={() => toggleAccessory(item.id)}
                   />
                 ))}
               </div>
