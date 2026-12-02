@@ -114,7 +114,7 @@ export default function Home() {
       <main className="pb-10">
         <h1 className="page-title">Workspace designer</h1>
         <div className="designer">
-          <figure className="studio" aria-label="Workspace preview">
+          <figure id="workspace-preview" className="studio" tabIndex={-1} aria-label="Workspace preview">
             <figcaption className="preview-label" aria-live="polite" aria-atomic="true">
               {hasMultipleViews ? label : "Workspace preview"}
             </figcaption>
@@ -243,9 +243,12 @@ export default function Home() {
                 ))}
               </div>
             </fieldset>
-            <button type="button" className="setup-button" onClick={() => summaryRef.current?.showModal()}>
-              Review setup
-            </button>
+            <div className="setup-actions flex flex-wrap items-center gap-x-4 gap-y-1">
+              <a className="workspace-link" href="#workspace-preview">View workspace</a>
+              <button type="button" className="setup-button" onClick={() => summaryRef.current?.showModal()}>
+                Review setup
+              </button>
+            </div>
           </div>
         </div>
 

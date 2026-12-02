@@ -50,6 +50,7 @@
   max-width: calc((100svh - 16px) * var(--preview-ratio));
   max-height: calc(100svh - 16px);
   justify-self: center;
+  scroll-margin-block-start: 8px;
   border-radius: 16px;
   background: linear-gradient(113deg, #f3efe6 4%, #e8e4d9 61%, #d7d4ca);
 }
@@ -263,7 +264,7 @@
     container-type: inline-size;
   }
   .preview-controls { grid-template-columns: 1fr; }
-  .furniture-picker, .designer .setup-button {
+  .furniture-picker, .setup-actions {
     /* The caption, checkbox and dots now take up three lines outside the scene. */
     --preview-controls-height: calc(1.125rem + max(28px, 1.125rem) + 36px);
   }
@@ -360,7 +361,19 @@
 }
 
 .setup-button:hover { background: #334d2a; }
-.setup-button:focus-visible { outline: 3px solid #496f9e; outline-offset: 3px; }
+.setup-actions .setup-button { flex: auto; width: auto; }
+.setup-button:focus-visible, .workspace-link:focus-visible, .studio:focus-visible {
+  outline: 3px solid #496f9e;
+  outline-offset: 3px;
+}
+
+.workspace-link {
+  padding-block: 10px;
+  color: #415e37;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 .setup-summary {
   margin: auto;
@@ -404,6 +417,7 @@
 
 @media (min-height: 560px) and (max-aspect-ratio: 4/5),
        (min-height: 700px) and (min-width: 701px) {
+  .workspace-link { display: none; }
   .studio {
     position: sticky;
     top: 8px;
