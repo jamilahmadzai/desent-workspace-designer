@@ -65,6 +65,7 @@ function AdjustableDeskPhoto({ photo, legs, rowSizeCqw, alt }: {
 export default function Home() {
   const [selectedDesk, setSelectedDesk] = useState(desks[0]);
   const [viewIndex, setViewIndex] = useState(0);
+  const [chairHidden, setChairHidden] = useState(false);
   const [selectedChair, setSelectedChair] = useState(chairs[0]);
   const [selectedAccessoryIds, setSelectedAccessoryIds] = useState<string[]>([]);
   const summaryRef = useRef<HTMLDialogElement>(null);
@@ -117,54 +118,66 @@ export default function Home() {
             <figcaption className="preview-label" aria-live="polite" aria-atomic="true">
               {hasMultipleViews ? label : "Workspace preview"}
             </figcaption>
-            <div className="studio-floor" aria-hidden="true" />
-            <div className="desk-in-room" style={deskStyle}>
-              {legExtension ? (
-                <AdjustableDeskPhoto photo={photo} legs={legExtension} rowSizeCqw={rowSizeCqw} alt={deskAlt} />
-              ) : (
-                <Image
-                  className="desk-photo"
-                  src={photo}
-                  alt={deskAlt}
-                  sizes="(max-width: 700px) 80vw, 52vw"
-                  loading="eager"
-                  unoptimized
-                />
-              )}
-              {visibleAccessories.map((item) => (
-                <Image
-                  key={item.id}
-                  className="accessory-in-room"
-                  src={item.photo}
-                  alt={item.name}
-                  style={{
-                    width: `${(item.widthCm / selectedDesk.widthCm) * 100}%`,
-                    left: `${item.placement.across * 100}%`,
-                    top: `calc(${tabletopY(item.placement.depth) * 100}% - ${lift})`,
-                    transform: `translate(-${(item.placement.anchorX ?? 0.5) * 100}%, -100%)`,
-                  }}
-                  unoptimized
-                />
-              ))}
-              <Image
-                className="chair-in-room"
-                src={selectedChair.rearPhoto}
-                alt={`${selectedChair.name}. ${selectedChair.alt}.`}
-                loading="eager"
-                unoptimized
-              />
-              <div className="measurement" aria-hidden="true">
-                <span>{selectedDesk.widthCm} cm</span>
+            <div className="preview-scene">
+              <div className="studio-floor" aria-hidden="true" />
+              <div className="desk-in-room" style={deskStyle}>
+                {legExtension ? (
+                  <AdjustableDeskPhoto photo={photo} legs={legExtension} rowSizeCqw={rowSizeCqw} alt={deskAlt} />
+                ) : (
+                  <Image
+                    className="desk-photo"
+                    src={photo}
+                    alt={deskAlt}
+                    sizes="(max-width: 700px) 80vw, 52vw"
+                    loading="eager"
+                    unoptimized
+                  />
+                )}
+                {visibleAccessories.map((item) => (
+                  <Image
+                    key={item.id}
+                    className="accessory-in-room"
+                    src={item.photo}
+                    alt={item.name}
+                    style={{
+                      width: `${(item.widthCm / selectedDesk.widthCm) * 100}%`,
+                      left: `${item.placement.across * 100}%`,
+                      top: `calc(${tabletopY(item.placement.depth) * 100}% - ${lift})`,
+                      transform: `translate(-${(item.placement.anchorX ?? 0.5) * 100}%, -100%)`,
+                    }}
+                    unoptimized
+                  />
+                ))}
+                {!chairHidden && (
+                  <Image
+                    className="chair-in-room"
+                    src={selectedChair.rearPhoto}
+                    alt={`${selectedChair.name}. ${selectedChair.alt}.`}
+                    loading="eager"
+                    unoptimized
+                  />
+                )}
+                <div className="measurement" aria-hidden="true">
+                  <span>{selectedDesk.widthCm} cm</span>
+                </div>
               </div>
+              {hasMultipleViews && (
+                <>
+                  <button type="button" className="view-arrow left-2 sm:left-4" aria-label="Previous desk view" onClick={() => stepView(-1)}>
+                    <span className="rotate-[225deg]" aria-hidden="true" />
+                  </button>
+                  <button type="button" className="view-arrow right-2 sm:right-4" aria-label="Next desk view" onClick={() => stepView(1)}>
+                    <span className="rotate-45" aria-hidden="true" />
+                  </button>
+                </>
+              )}
             </div>
-            {hasMultipleViews && (
-              <>
-                <button type="button" className="view-arrow left-2 sm:left-4" aria-label="Previous desk view" onClick={() => stepView(-1)}>
-                  <span className="rotate-[225deg]" aria-hidden="true" />
-                </button>
-                <button type="button" className="view-arrow right-2 sm:right-4" aria-label="Next desk view" onClick={() => stepView(1)}>
-                  <span className="rotate-45" aria-hidden="true" />
-                </button>
+            <div className="preview-controls">
+              <label className="chair-visibility-toggle">
+                <input type="checkbox" checked={chairHidden} onChange={(event) => setChairHidden(event.target.checked)} />
+                Hide chair
+              </label>
+              {hasMultipleViews && (
                 <div className="view-dots" role="group" aria-label="Desk views">
                   {views.map((view, index) => (
                     <button
@@ -176,8 +189,8 @@ export default function Home() {
                     />
                   ))}
                 </div>
-              </>
-            )}
+              )}
+            </div>
           </figure>
 
           <div className="grid gap-6">
@@ -237,7 +250,7 @@ export default function Home() {
         </div>
 
         <dialog ref={summaryRef} aria-labelledby="summary-title" className="setup-summary">
-          <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">Setup summary</h2>
+          <h2 id="summary-title" tabIndex={-1} autoFocus className="text-2xl font-semibold tracking-tight">Setup summary</h2>
           <dl className="my-5 divide-y divide-[#d8dcd3]">
             <div>
               <dt>Desk</dt>
