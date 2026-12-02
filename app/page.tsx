@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { accessories, chairs, desks, scene, type Product } from "./catalog";
 
 type FurnitureOptionProps = {
@@ -38,9 +38,10 @@ export default function Home() {
   const [selectedDesk, setSelectedDesk] = useState(desks[0]);
   const [selectedChair, setSelectedChair] = useState(chairs[0]);
   const [selectedAccessoryIds, setSelectedAccessoryIds] = useState<string[]>([]);
+  const summaryRef = useRef<HTMLDialogElement>(null);
+  const selectedAccessories = accessories.filter((item) => selectedAccessoryIds.includes(item.id));
   // Draw nearer accessories last so they cover items farther back on the desk.
-  const visibleAccessories = accessories
-    .filter((item) => selectedAccessoryIds.includes(item.id))
+  const visibleAccessories = [...selectedAccessories]
     .sort((a, b) => a.placement.depth - b.placement.depth);
 
   const { tabletop } = selectedDesk;
@@ -159,8 +160,44 @@ export default function Home() {
                 ))}
               </div>
             </fieldset>
+            <button type="button" className="setup-button" onClick={() => summaryRef.current?.showModal()}>
+              Review setup
+            </button>
           </div>
         </div>
+
+        <dialog ref={summaryRef} aria-labelledby="summary-title" className="setup-summary">
+          <h2 id="summary-title" className="text-2xl font-semibold tracking-tight">Setup summary</h2>
+          <dl className="my-5 divide-y divide-[#d8dcd3]">
+            <div>
+              <dt>Desk</dt>
+              <dd>
+                {selectedDesk.name}
+                <span className="option-detail">{selectedDesk.widthCm} × {selectedDesk.depthCm} cm</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Chair</dt>
+              <dd>
+                {selectedChair.name}
+                <span className="option-detail">{selectedChair.detail}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Accessories</dt>
+              <dd>
+                {selectedAccessories.length > 0 ? (
+                  <ul className="grid gap-1">
+                    {selectedAccessories.map((item) => <li key={item.id}>{item.name}</li>)}
+                  </ul>
+                ) : "None selected"}
+              </dd>
+            </div>
+          </dl>
+          <form method="dialog">
+            <button className="setup-button" type="submit">Edit setup</button>
+          </form>
+        </dialog>
       </main>
     </div>
   );
