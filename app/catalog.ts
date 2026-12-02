@@ -15,15 +15,23 @@ export type Product = {
   photo: StaticImageData;
 };
 
+export type DeskView = {
+  label: string;
+  photo: StaticImageData;
+  // Use the photo's proportions when the tabletop height isn't specified.
+  heightCm?: number;
+  // Back and front edges of the usable surface, as fractions of the photo height.
+  tabletop: { back: number; front: number };
+  // Source-image rows containing only straight legs, and how many rows to add there.
+  legExtension?: { from: number; to: number; extra: number };
+};
+
 type Desk = Product & {
   adjustment: string;
   widthCm: number;
   depthCm: number;
-  seatedHeightCm?: number;
-  seatedPhoto?: StaticImageData;
   alt: string;
-  // Vertical positions of the usable back and front edges in the desk photo, from 0 to 1.
-  tabletop: { back: number; front: number };
+  views: [DeskView, ...DeskView[]];
 };
 
 type Chair = Product & {
@@ -47,6 +55,14 @@ export const scene = {
   workPosition: { across: 0.4, depth: 0.25 },
 };
 
+const monisSitting = {
+  label: "Sitting",
+  photo: dualMotorSeated,
+  heightCm: scene.seatedHeightCm,
+  tabletop: { back: 0.09, front: 0.17 },
+  legExtension: { from: 160, to: 245, extra: 0 },
+} satisfies DeskView;
+
 export const desks: [Desk, ...Desk[]] = [
   {
     id: "ikea-trotten",
@@ -56,7 +72,14 @@ export const desks: [Desk, ...Desk[]] = [
     depthCm: 70,
     photo: trotten,
     alt: "Light tabletop on a black adjustable frame",
-    tabletop: { back: 0.04, front: 0.08 },
+    views: [
+      {
+        label: "Sitting",
+        photo: trotten,
+        heightCm: scene.seatedHeightCm,
+        tabletop: { back: 0.04, front: 0.08 },
+      },
+    ],
   },
   {
     id: "monis-dual-motor",
@@ -65,9 +88,15 @@ export const desks: [Desk, ...Desk[]] = [
     widthCm: 160,
     depthCm: 70,
     photo: dualMotor,
-    seatedPhoto: dualMotorSeated,
     alt: "Wide walnut-colored tabletop on a black electric frame",
-    tabletop: { back: 0.09, front: 0.17 },
+    views: [
+      monisSitting,
+      {
+        ...monisSitting,
+        label: "Standing",
+        legExtension: { ...monisSitting.legExtension, extra: 96 },
+      },
+    ],
   },
 ];
 
